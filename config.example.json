@@ -1,1 +1,14 @@
-{\n  \"邮箱地址\": \"你的QQ号@qq.com\",\n  \"授权码\": \"16位IMAP授权码\",\n  \"IMAP服务器\": \"imap.qq.com\",\n  \"邮件主题关键词\": [\n    \"ScreenTime\",\n    \"screen time\"\n  ],\n  \"周报主题关键词\": [\n    \"Weekly\",\n    \"周报\",\n    \"week\"\n  ]\n}\n
+﻿{
+  "邮箱地址": "你的QQ号@qq.com",
+  "授权码": "16位IMAP授权码",
+  "IMAP服务器": "imap.qq.com",
+  "邮件主题关键词": [
+    "ScreenTime",
+    "screen time"
+  ],
+  "周报主题关键词": [
+    "Weekly",
+    "周报",
+    "week"
+  ]
+}
