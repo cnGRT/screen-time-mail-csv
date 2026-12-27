@@ -1,1 +1,62 @@
-# -*- coding: utf-8 -*-\n\"\"\"\n静默常驻监控：每 5 分钟拉一次邮箱，处理屏幕时长邮件（ScreenTime）→ 整理成 CSV。\n用 pythonw 运行，无黑窗口。放到启动文件夹即可开机自启（见 autostart.vbs）。\n\"\"\"\nimport os\nimport subprocess\nimport sys\nimport time\nfrom pathlib import Path\n\nBASE = Path(__file__).resolve().parent\nFETCH = BASE / \"fetch_mail.py\"\nTIDY = BASE / \"tidy_records.py\"\nPYTHONW = Path(sys.executable)\nLOG = BASE / \"运行日志.txt\"\nINTERVAL = 300  # 5 分钟\nCHILD_ENV = dict(os.environ, PYTHONIOENCODING=\"utf-8\", PYTHONUTF8=\"1\")\n\n\ndef log(msg):\n    try:\n        with LOG.open(\"a\", encoding=\"utf-8\") as f:\n            f.write(f\"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}\\n\")\n    except Exception:\n        pass\n\n\ndef run(script, label):\n    try:\n        result = subprocess.run(\n            [str(PYTHONW), str(script)],\n            capture_output=True, text=True, encoding=\"utf-8\", errors=\"replace\",\n            env=CHILD_ENV, timeout=300,\n        )\n        out = (result.stdout or \"\").strip().replace(\"\\n\", \" | \")\n        log(f\"{label}：{out}\")\n        if result.returncode != 0:\n            log(f\"{label}出错：\" + (result.stderr or \"\").strip().replace(\"\\n\", \" | \"))\n            return False\n        return True\n    except Exception as e:\n        log(f\"{label}异常：{e}\")\n        return False\n\n\ndef main():\n    log(\"屏幕时长监控启动\")\n    while True:\n        if (BASE / \"config.json\").exists():\n            ok = run(FETCH, \"拉邮件\")\n            run(TIDY, \"整理\")\n            # 拉邮件失败（如临时 DNS 抖动）时 1 分钟后快速重试：\n            # 电脑每天只短时间在线也能自愈，不必等满 5 分钟\n            time.sleep(60 if not ok else INTERVAL)\n        else:\n            log(\"缺少 config.json，跳过本轮\")\n            time.sleep(INTERVAL)\n\n\nif __name__ == \"__main__\":\n    main()\n
+# -*- coding: utf-8 -*-
+"""
+静默常驻监控：每 5 分钟拉一次邮箱，处理屏幕时长邮件（ScreenTime）→ 整理成 CSV。
+用 pythonw 运行，无黑窗口。放到启动文件夹即可开机自启（见 autostart.vbs）。
+"""
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+FETCH = BASE / "fetch_mail.py"
+TIDY = BASE / "tidy_records.py"
+PYTHONW = Path(sys.executable)
+LOG = BASE / "运行日志.txt"
+INTERVAL = 300  # 5 分钟
+CHILD_ENV = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+
+
+def log(msg):
+    try:
+        with LOG.open("a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}\n")
+    except Exception:
+        pass
+
+
+def run(script, label):
+    try:
+        result = subprocess.run(
+            [str(PYTHONW), str(script)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            env=CHILD_ENV, timeout=300,
+        )
+        out = (result.stdout or "").strip().replace("\n", " | ")
+        log(f"{label}：{out}")
+        if result.returncode != 0:
+            log(f"{label}出错：" + (result.stderr or "").strip().replace("\n", " | "))
+            return False
+        return True
+    except Exception as e:
+        log(f"{label}异常：{e}")
+        return False
+
+
+def main():
+    log("屏幕时长监控启动")
+    while True:
+        if (BASE / "config.json").exists():
+            ok = run(FETCH, "拉邮件")
+            run(TIDY, "整理")
+            # 拉邮件失败（如临时 DNS 抖动）时 1 分钟后快速重试：
+            # 电脑每天只短时间在线也能自愈，不必等满 5 分钟
+            time.sleep(60 if not ok else INTERVAL)
+        else:
+            log("缺少 config.json，跳过本轮")
+            time.sleep(INTERVAL)
+
+
+if __name__ == "__main__":
+    main()
