@@ -1,2 +1,1 @@
-p1 "q" p2
-p3 \\n p4
+A\nB C\tD E\h F\\G
